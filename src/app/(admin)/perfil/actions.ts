@@ -48,11 +48,8 @@ export async function getMyProfile(): Promise<
             "title",
             "location",
             "last_access",
-            // @ts-ignore - campos adicionados por migração
             "telefone_notificacao",
-            // @ts-ignore
             "notificar_whatsapp",
-            // @ts-ignore - relação m2o
             "role.id",
             "role.name",
           ],

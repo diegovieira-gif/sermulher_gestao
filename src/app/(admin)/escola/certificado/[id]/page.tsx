@@ -35,7 +35,6 @@ export default async function CertificadoPage({
             _eq: matriculaId,
           },
         },
-        // @ts-ignore
         fields: [
           "id",
           "status",

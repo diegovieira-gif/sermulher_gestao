@@ -62,7 +62,19 @@ type WhatsappConfigData = {
   evolution_api_token?: string | null;
   evolution_api_instance?: string | null;
   n8n_webhook_url?: string | null;
+  /** Só informa SE há senha guardada; o valor nunca vai ao navegador. */
+  token_configurado?: boolean;
 };
+
+/**
+ * Versão da configuração que pode ir ao navegador: sem a senha do GoWA.
+ * Quem precisa dela (disparo, cron, teste de conexão) lê no servidor.
+ */
+function semSegredos(cfg: WhatsappConfigData | null): WhatsappConfigData | null {
+  if (!cfg) return null;
+  const { evolution_api_token, ...resto } = cfg;
+  return { ...resto, evolution_api_token: null, token_configurado: !!evolution_api_token?.trim() };
+}
 
 type WhatsappCampaignRecord = {
   id: string;
@@ -198,7 +210,7 @@ export async function getWhatsappConfig(): Promise<
   try {
     return await safeDirectusCall(async () => {
       const client = await getDirectusClient({ requireAuth: true });
-      return { success: true, data: await lerConfigWhatsapp(client) };
+      return { success: true, data: semSegredos(await lerConfigWhatsapp(client)) };
     });
   } catch (error: any) {
     console.error("Erro em getWhatsappConfig:", error);
@@ -224,13 +236,17 @@ export async function saveWhatsappConfig(data: {
     return await safeDirectusCall(async () => {
       const client = await getDirectusClient({ requireAuth: true });
       const { id, ...payload } = data;
+      // Senha em branco = manter a atual. O formulário não recebe a senha de
+      // volta, então um campo vazio não pode apagar o que está guardado.
+      const camposGravados: Record<string, unknown> = { ...payload };
+      if (!payload.evolution_api_token?.trim()) delete camposGravados.evolution_api_token;
 
       const result = await client.request(
-        updateSingleton("configuracoes_site", payload)
+        updateSingleton("configuracoes_site", camposGravados)
       );
 
       revalidatePath("/marketing/whatsapp");
-      return { success: true, data: toPlainObject(result) };
+      return { success: true, data: semSegredos(toPlainObject(result) as WhatsappConfigData)! };
     });
   } catch (error: any) {
     console.error("Erro em saveWhatsappConfig:", error);
@@ -295,7 +311,13 @@ export async function testEvolutionConnection(config: {
   instance?: string;
 }): Promise<ConnectionTestResult> {
   await assertAccess("marketing");
-  return testarConexaoGowa(config);
+  // Senha em branco no formulário = usar a guardada (ela não vai ao navegador).
+  let token = (config.token || "").trim();
+  if (!token) {
+    const client = await getDirectusClient({ requireAuth: true });
+    token = ((await lerConfigWhatsapp(client))?.evolution_api_token || "").trim();
+  }
+  return testarConexaoGowa({ ...config, token });
 }
 
 // Teste de conexão sem checagem de sessão — usado pelo núcleo do disparo

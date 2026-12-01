@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { cabecalhosDeArquivo } from "@/lib/arquivo-seguro";
+import { cabecalhosDeArquivo, idDeArquivoValido } from "@/lib/arquivo-seguro";
 
 // Proxy autenticado para a imagem de uma campanha (directus_files), usado apenas
 // para PREVIEW no painel. Exige sessão e usa o token do PRÓPRIO usuário, para
@@ -11,6 +11,10 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
+
+    if (!idDeArquivoValido(id)) {
+      return NextResponse.json({ error: "Arquivo inválido" }, { status: 400 });
+    }
 
     const cookieStore = await cookies();
     const userToken = cookieStore.get("directus_token")?.value;

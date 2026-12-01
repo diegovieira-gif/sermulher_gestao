@@ -130,7 +130,6 @@ export async function getDashboardStats(periodo?: PeriodoDashboard): Promise<{
       ),
 
       // B. Gráfico: Atendimentos recentes
-      // @ts-ignore
       directus.request(
         readItems("atendimentos", {
           filter: {
@@ -143,7 +142,6 @@ export async function getDashboardStats(periodo?: PeriodoDashboard): Promise<{
       ),
 
       // C. KPI: Alunas Ativas (Escola)
-      // @ts-ignore
       directus.request(
         readItems("escola_matriculas", {
           fields: ["status"],
@@ -155,7 +153,6 @@ export async function getDashboardStats(periodo?: PeriodoDashboard): Promise<{
       ),
 
       // D. Lista: Próximos Eventos
-      // @ts-ignore
       directus.request(
         readItems("eventos_campanhas", {
           filter: {

@@ -114,9 +114,23 @@ function lerCaminho(registro: unknown, caminho: string): unknown {
 export function formatarCelula(valor: unknown): string {
   if (valor === null || valor === undefined) return "";
   if (typeof valor === "boolean") return valor ? "true" : "false";
-  if (Array.isArray(valor)) return valor.join("; ");
+  if (Array.isArray(valor)) return neutralizarFormula(valor.join("; "));
   if (typeof valor === "object") return JSON.stringify(valor);
+  if (typeof valor === "string") return neutralizarFormula(valor);
   return String(valor);
+}
+
+/**
+ * Texto que o Excel interpretaria como FÓRMULA (começa com = @ TAB CR, ou com
+ * + / - seguido de algo que não é número) ganha um apóstrofo na frente, para a
+ * célula ser lida como texto. Um nome cadastrado como `=HYPERLINK(...)` não
+ * pode virar link ativo na planilha da gestora. Números puros ("-5", "+3,2")
+ * e telefones só com dígitos passam intactos.
+ */
+export function neutralizarFormula(texto: string): string {
+  if (/^[=@\t\r]/.test(texto)) return `'${texto}`;
+  if (/^[+-]/.test(texto) && !/^[+-]\d+([.,]\d+)?$/.test(texto)) return `'${texto}`;
+  return texto;
 }
 
 /** Escapa uma célula para CSV: aspas, vírgulas e quebras de linha. */

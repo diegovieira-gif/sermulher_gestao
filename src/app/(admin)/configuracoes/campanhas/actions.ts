@@ -23,7 +23,6 @@ export async function getCampanhas() {
   await assertAccess("configuracoes");
   try {
     const adminDirectus = getDirectusAdmin();
-    // @ts-ignore fields are dynamic
     const items = await adminDirectus.request(
       readItems(COLLECTION, {
         sort: ["id"],

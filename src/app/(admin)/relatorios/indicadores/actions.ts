@@ -176,21 +176,20 @@ export async function getIndicadoresCRAM(
             // Se falhar algum crítico, retornamos erro. 
             // Se falhar mkt, podemos seguir.
             // Vamos ser estritos por enquanto para debugging.
-            // @ts-ignore
             throw new Error(`Falha em: ${errors.map(e => e.key).join(', ')}`);
         }
 
-        // @ts-ignore
+        // @ts-expect-error
         const atendimentos = results.find(r => r.key === 'atendimentos').value;
-        // @ts-ignore
+        // @ts-expect-error
         const tramitacoes = results.find(r => r.key === 'tramitacoes').value;
-        // @ts-ignore
+        // @ts-expect-error
         const turmas = results.find(r => r.key === 'turmas').value;
-        // @ts-ignore
+        // @ts-expect-error
         const eventos = results.find(r => r.key === 'eventos').value;
-        // @ts-ignore
+        // @ts-expect-error
         const marketing = results.find(r => r.key === 'marketing').value;
-        // @ts-ignore
+        // @ts-expect-error
         const matriculas = results.find(r => r.key === 'matriculas').value;
         // A mesma aluna em duas turmas conta uma vez.
         const totalAlunas = new Set(

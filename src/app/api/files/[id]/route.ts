@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { cabecalhosDeArquivo } from "@/lib/arquivo-seguro";
+import { cabecalhosDeArquivo, idDeArquivoValido } from "@/lib/arquivo-seguro";
 
 export async function GET(
   request: NextRequest,
@@ -8,6 +8,10 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
+
+    if (!idDeArquivoValido(id)) {
+      return NextResponse.json({ error: "Arquivo inválido" }, { status: 400 });
+    }
 
     // Autenticação obrigatória: o arquivo só é servido para quem tem sessão.
     const cookieStore = await cookies();

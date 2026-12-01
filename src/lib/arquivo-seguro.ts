@@ -28,4 +28,14 @@ export function cabecalhosDeArquivo(tipo: string | null, disposicao: string | nu
 }
 
 /** Tipos aceitos como imagem de campanha (o `file.type` vem do navegador). */
+/**
+ * O id de um arquivo do Directus é um UUID. Os proxies de arquivo montam
+ * `/assets/${id}` a partir do segmento da URL; sem esta checagem, um id como
+ * `..%2Fitems%2Fbeneficiarias` viraria uma leitura arbitrária do Directus com
+ * o token do usuário. Valide SEMPRE antes de interpolar.
+ */
+export function idDeArquivoValido(id: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+}
+
 export const IMAGENS_ACEITAS = ["image/jpeg", "image/png", "image/webp", "image/gif"];

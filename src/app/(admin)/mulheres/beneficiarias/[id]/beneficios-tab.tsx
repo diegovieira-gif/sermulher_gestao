@@ -233,7 +233,6 @@ export function BeneficiosTab({
                           <InfoTooltip text="Quantidade de unidades do benefício entregue." />
                         </FormLabel>
                         <FormControl>
-                          {/* @ts-ignore */}
                           <Input
                             type="number"
                             min={1}

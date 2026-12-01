@@ -58,7 +58,7 @@ export async function getCursos() {
       readItems("escola_cursos", {
         limit: -1,
         sort: ["nome"],
-        // @ts-ignore
+        // @ts-expect-error
         fields: CURSO_FIELDS,
       }),
     );
@@ -138,7 +138,6 @@ export async function getCursosOptions() {
       readItems("escola_cursos", {
         limit: -1,
         sort: ["nome"],
-        // @ts-ignore
         fields: ["id", "nome"],
       }),
     );
@@ -201,7 +200,6 @@ export async function getTurmas() {
         limit: -1,
         sort: ["nome"],
         // Importante: trazer o ID e o nome do curso relacionado
-        // @ts-ignore
         fields: ["*", "curso.id", "curso.nome"],
       }),
     );
@@ -283,7 +281,6 @@ export async function getTurmaById(id: number) {
             _eq: id,
           },
         },
-        // @ts-ignore
         fields: ["*", "curso.*"],
         limit: 1,
       }),
@@ -339,7 +336,6 @@ export async function getMatriculasByTurma(turmaId: number) {
             _eq: turmaId,
           },
         },
-        // @ts-ignore
         fields: [
           "id",
           "turma",
@@ -381,7 +377,6 @@ export async function getBeneficiariasOptions() {
       >
     >(
       readItems("beneficiarias", {
-        // @ts-ignore
         fields: ["id", "nome_completo", "cpf", "contato"],
         sort: ["nome_completo"],
         limit: -1,
@@ -566,7 +561,6 @@ export async function getFrequenciaByData(turmaId: number, data: string) {
             },
           ],
         },
-        // @ts-ignore
         fields: ["id", "turma", "beneficiaria", "data", "presente"],
         limit: -1,
       }),
@@ -599,7 +593,6 @@ export async function saveFrequencia(
     const existentes = (await directus.request(
       readItems("escola_frequencia", {
         filter: { _and: [{ turma: { _eq: turmaId } }, { data: { _eq: data } }] },
-        // @ts-ignore
         fields: ["id", "beneficiaria", "presente"],
         limit: -1,
       }),
@@ -667,7 +660,6 @@ export async function getTurmaPerformance(turmaId: number) {
             _eq: turmaId,
           },
         },
-        // @ts-ignore
         fields: ["id", "turma", "beneficiaria", "data", "presente"],
         limit: -1,
       }),
@@ -721,7 +713,6 @@ export async function getAllMatriculas() {
   try {
     const matriculas = await directus.request(
       readItems("escola_matriculas", {
-        // @ts-ignore
         fields: [
           "id",
           "data_matricula",
