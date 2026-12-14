@@ -132,7 +132,14 @@ export function Colunas({
                   animationDelay: `${i * 25}ms`,
                 }}
               />
-              <span className="mt-1 whitespace-nowrap text-[10px] text-muted-foreground">{rotulos[i]}</span>
+              {/* "Nov/25" vira "Nov" em cima de "25": cabe na largura da barra. */}
+              <span className="mt-1 flex flex-col items-center text-[10px] leading-tight text-muted-foreground">
+                {rotulos[i].split("/").map((parte, k) => (
+                  <span key={k} className={k ? "opacity-70" : undefined}>
+                    {parte}
+                  </span>
+                ))}
+              </span>
             </button>
           );
         })}
