@@ -299,7 +299,7 @@ Público: equipe de comunicação.
 
 ---
 
-## Módulo 8 — Coordenação (7 vídeos, ~14 min)
+## Módulo 8 — Coordenação (8 vídeos, ~16 min)
 
 Público: coordenação e administradores.
 
@@ -347,6 +347,13 @@ Público: coordenação e administradores.
 - O campo **Público** no evento da Agenda; em branco, contam as vinculadas.
 - *Tarefa:* lançar o mês passado e preencher o público de um evento.
 
+### 8.9 — Envio automático dos indicadores por WhatsApp · 2 min
+- Resumo do **último mês fechado** (imagem do painel + texto) no WhatsApp
+  dos administradores, na frequência escolhida.
+- A tela **Envio por WhatsApp**: chave, frequência, dia, horário, quem recebe.
+- **Enviar teste** e o cadastro do celular em **Meu Perfil**.
+- *Tarefa:* cadastrar o WhatsApp, mandar um teste e ligar o envio.
+
 ---
 
 ## Resumo
@@ -361,7 +368,7 @@ Público: coordenação e administradores.
 | 5 — Escola da Mulher | 4 | ~6 min | Equipe da Escola |
 | 6 — Sala Azul | 4 | ~7 min | Equipe da Sala Azul |
 | 7 — Comunicação | 3 | ~6 min | Comunicação |
-| 8 — Coordenação | 5 | ~9 min | Coordenação |
+| 8 — Coordenação | 8 | ~16 min | Coordenação |
 | **Total** | **36** | **~73 min** | |
 
 **Trilha mínima para começar a trabalhar:** módulos 0 e 1 — 9 vídeos, ~21 minutos.

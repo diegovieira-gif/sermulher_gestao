@@ -70,7 +70,9 @@ export const AULAS_POR_TELA: Record<string, AulaDaTela[]> = {
   "/relatorios/painel": [
     A("8.7", "Painel de Indicadores e modo telão"),
     A("8.8", "Lançamento mensal e o público dos eventos"),
+    A("8.9", "Envio automático dos indicadores por WhatsApp"),
   ],
+  "/relatorios/envio": [A("8.9", "Envio automático dos indicadores por WhatsApp")],
   "/relatorios/lancamentos": [A("8.8", "Lançamento mensal e o público dos eventos")],
   "/relatorios/indicadores": RELATORIOS,
   "/relatorios/rma": RELATORIOS,
