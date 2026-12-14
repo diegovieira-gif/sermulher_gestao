@@ -136,6 +136,7 @@ const MENU_ITEMS: MenuItemConfig[] = [
     items: [
       { label: "Painel de Indicadores", href: "/relatorios/painel" },
       { label: "Lançamento mensal", href: "/relatorios/lancamentos" },
+      { label: "Envio por WhatsApp", href: "/relatorios/envio" },
       { label: "Indicadores Gerais", href: "/relatorios/indicadores" },
       { label: "RMA (SUAS)", href: "/relatorios/rma" },
     ],

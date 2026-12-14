@@ -31,6 +31,7 @@ const pageTitles: Record<string, string> = {
   "/curso-sigma": "Curso Sigma",
   "/relatorios/painel": "Painel de Indicadores",
   "/relatorios/lancamentos": "Lançamento mensal de indicadores",
+  "/relatorios/envio": "Envio dos indicadores por WhatsApp",
 };
 
 export default async function AdminLayout({
