@@ -30,6 +30,12 @@ export const insertEventoSchema = z
     recorrencia: z.enum(["nao_recorrente", "mensal", "anual"]).optional(),
     tipo: z.enum(["campanha", "evento", "roda_conversa", "curso"]).optional(),
     local: z.string().optional(),
+    // Quantas pessoas participaram (Painel de Indicadores). Vazio = conta as
+    // participantes vinculadas. "" do input vira null, não 0.
+    publico: z.preprocess(
+      (v) => (v === "" || v === undefined || v === null ? null : v),
+      z.coerce.number().int("Use um número inteiro").min(0, "Não pode ser negativo").nullable(),
+    ).optional(),
   })
   .refine(
     (data) => {
