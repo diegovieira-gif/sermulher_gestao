@@ -161,6 +161,14 @@ export async function executarEnvioIndicadores(opcoes: { testeParaUsuario?: stri
   const gowa = await lerConfigGowa();
   if (!gowa) return vazio("WhatsApp (GoWA) não configurado em Marketing › WhatsApp");
 
+  if (!teste) {
+    // Reserva o dia ANTES de enviar: se o agendador interno e a rota do
+    // agendador externo coincidirem, o segundo já encontra "já enviado hoje".
+    await getDirectusAdmin().request(
+      updateSingleton(COLECAO as never, { ultimo_envio: agora.data, ultimo_resultado: "enviando…" } as never),
+    );
+  }
+
   let lista = await listarDestinatarios();
   if (teste) {
     lista = lista.filter((d) => d.id === opcoes.testeParaUsuario);
@@ -184,8 +192,8 @@ export async function executarEnvioIndicadores(opcoes: { testeParaUsuario?: stri
       `${agora.data} ${String(agora.hora).padStart(2, "0")}h: ${r.entregues} entregue(s)` +
       (r.falhas.length ? `; falhas: ${r.falhas.map((f) => `${f.nome} (${f.erro})`).join(", ")}` : "") +
       (r.pulados.length ? `; sem envio: ${r.pulados.map((p) => `${p.nome} (${p.pendencia})`).join(", ")}` : "");
-    // Marca o dia mesmo com falhas: repetir de hora em hora mandaria em
-    // dobro para quem recebeu. A falha fica registrada para a tela mostrar.
+    // O dia fica marcado mesmo com falhas: repetir mandaria em dobro para
+    // quem recebeu. A falha fica registrada para a tela mostrar.
     await getDirectusAdmin().request(
       updateSingleton(COLECAO as never, { ultimo_envio: agora.data, ultimo_resultado: resumo } as never),
     );
