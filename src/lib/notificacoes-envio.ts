@@ -115,7 +115,7 @@ async function enviarEmail(
 
 // --- WhatsApp (GoWA) ----------------------------------------------------------
 
-interface ConfigGowa {
+export interface ConfigGowa {
   url: string;
   token: string;
 }
@@ -126,7 +126,7 @@ interface ConfigGowa {
  * Os campos ainda se chamam `evolution_api_*` — nome legado da época em que o
  * disparo usava a Evolution API. A implementação atual é GoWA.
  */
-async function lerConfigGowa(): Promise<ConfigGowa | null> {
+export async function lerConfigGowa(): Promise<ConfigGowa | null> {
   try {
     const client = getDirectusAdmin();
     const cfg = (await client.request(
