@@ -1,4 +1,4 @@
-FROM node:20-alpine AS base
+FROM node:24-alpine AS base
 
 # 1. Dependências
 FROM base AS deps
@@ -47,5 +47,11 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 USER nextjs
 
 EXPOSE 3000
+
+# Só verifica se o Next responde (o Directus fora não derruba o container).
+# O server.js standalone escuta em $HOSTNAME (o nome do container), não em
+# 127.0.0.1 — por isso o teste usa $(hostname).
+HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
+  CMD wget -qO- "http://$(hostname):3000/api/health" >/dev/null || exit 1
 
 CMD ["node", "server.js"]

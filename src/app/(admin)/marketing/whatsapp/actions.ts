@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { getDirectusClient, getDirectusAdmin, safeDirectusCall } from "@/lib/directus";
+import { directusParaN8n } from "@/lib/n8n-payload";
 import { assertAccess, assertAdmin } from "@/lib/permissions";
 import { IMAGENS_ACEITAS } from "@/lib/arquivo-seguro";
 import { secureCompare } from "@/lib/secure-compare";
@@ -1001,10 +1002,7 @@ async function dispatchCampaignWithClient(
         campaignId,
         campaignName: campaign.nome,
         messageTemplate: campaign.mensagem,
-        directus: {
-          url: process.env.DIRECTUS_API_URL,
-          token: process.env.DIRECTUS_TOKEN
-        },
+        directus: directusParaN8n(),
         config: {
           gowa_url: config.evolution_api_url,
           // credenciais Basic Auth no formato "usuario:senha"
@@ -1240,10 +1238,7 @@ async function dispatchCampaignWithClient(
               campaignId,
               campaignName: campaign.nome,
               messageTemplate: campaign.mensagem,
-              directus: {
-                url: process.env.DIRECTUS_API_URL,
-                token: process.env.DIRECTUS_TOKEN
-              },
+              directus: directusParaN8n(),
               config: {
                 gowa_url: config.evolution_api_url,
                 gowa_basic_auth: config.evolution_api_token,

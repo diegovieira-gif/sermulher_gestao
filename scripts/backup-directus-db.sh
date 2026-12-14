@@ -22,7 +22,7 @@
 # Uso:
 #   ./backup-directus-db.sh                  # backup em ./backups
 #   BACKUP_DIR=/var/backups/sigma ./backup-directus-db.sh
-#   RETENCAO_DIAS=30 ./backup-directus-db.sh
+#   RETENCAO_DIAS=60 ./backup-directus-db.sh
 #   ./backup-directus-db.sh --verificar      # checa o ambiente, não gera nada
 #
 #   # Com cópia externa (ver "Cópia externa" no README):
@@ -30,11 +30,19 @@
 #
 # Cron diário às 2h (crontab -e):
 #   0 2 * * * BACKUP_DIR=/var/backups/sigma /caminho/backup-directus-db.sh >> /var/log/sigma-backup.log 2>&1
+#
+# Código de saída (para o cron/monitor perceber — antes saía 0 em tudo):
+#   0  backup completo (banco + anexos, e cópia externa se configurada)
+#   1  falhou: nenhum backup novo foi aceito
+#   2  INCOMPLETO: banco salvo, mas os anexos não
+#   3  banco e anexos salvos, mas a cópia externa falhou
 
 set -Eeuo pipefail
 
 BACKUP_DIR="${BACKUP_DIR:-./backups}"
-RETENCAO_DIAS="${RETENCAO_DIAS:-14}"
+# 30 dias: com 14, um problema percebido só na terceira semana (comum em
+# dado que pouca gente consulta) já não tinha mais versão boa para voltar.
+RETENCAO_DIAS="${RETENCAO_DIAS:-30}"
 # Um banco saudável desta instalação passa de 1 MB. Bem abaixo disso indica
 # cópia truncada — e backup truncado é pior que nenhum, porque dá falsa
 # segurança.
@@ -55,6 +63,8 @@ SQLITE_IMAGE="${SQLITE_IMAGE:-keinos/sqlite3:latest}"
 DOCKER_SQLITE=(docker run --rm --user 0:0)
 
 SOMENTE_VERIFICAR=0
+# Falhas que não abortam (o banco já está salvo) mas NÃO podem sair com 0.
+SAIDA=0
 [[ "${1:-}" == "--verificar" ]] && SOMENTE_VERIFICAR=1
 
 log()  { printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*"; }
@@ -270,9 +280,11 @@ if [[ -n "$VOLUME_UPLOADS" ]]; then
     rm -f "$ARQ_UPLOADS.parcial"
     erro "falha ao compactar os uploads — o backup do banco foi mantido,"
     erro "mas está INCOMPLETO: os anexos não foram salvos."
+    SAIDA=2
   fi
 else
   erro "volume de uploads não identificado — backup do banco concluído SEM os anexos."
+  SAIDA=2
 fi
 
 # --- 8. Cópia externa (opcional) -------------------------------------------------
@@ -290,6 +302,7 @@ if [[ -n "${RCLONE_REMOTO:-}" ]]; then
   if ! command -v rclone >/dev/null 2>&1; then
     erro "RCLONE_REMOTO definido, mas o rclone não está instalado."
     erro "O backup LOCAL está íntegro; apenas a cópia externa não foi enviada."
+    [[ "$SAIDA" -eq 0 ]] && SAIDA=3
   else
     log "enviando cópia para ${RCLONE_REMOTO}…"
 
@@ -319,6 +332,7 @@ if [[ -n "${RCLONE_REMOTO:-}" ]]; then
       fi
     else
       erro "a cópia externa falhou — o backup LOCAL continua íntegro em $BACKUP_DIR."
+      [[ "$SAIDA" -eq 0 ]] && SAIDA=3
     fi
   fi
 fi
@@ -333,4 +347,9 @@ log "backups de banco mantidos: ${TOTAL}"
 
 find "$BACKUP_DIR" -maxdepth 1 -name '*.parcial' -mmin +120 -delete 2>/dev/null || true
 
-log "concluído."
+if [[ "$SAIDA" -eq 0 ]]; then
+  log "concluído."
+else
+  erro "concluído COM PENDÊNCIA (código $SAIDA) — veja as mensagens acima."
+fi
+exit "$SAIDA"

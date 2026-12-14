@@ -49,7 +49,28 @@ export interface CurrentAccess {
   roleName: string | null;
   isAdmin: boolean;
   allowedKeys: string[];
+  /**
+   * O Directus não respondeu (fora do ar, lento, ou recusou o token da
+   * aplicação). A sessão da usuária pode estar ótima — não é caso de login.
+   */
+  indisponivel?: boolean;
 }
+
+/**
+ * Directus fora, lento ou com o DIRECTUS_TOKEN da aplicação recusado.
+ * Separado do "sessão inválida" (auditoria INF-03): antes os dois viravam
+ * `null` e TODO MUNDO ia para o login com "token inválido" — inclusive quando
+ * o problema era só o servidor ou a configuração.
+ */
+export class DirectusIndisponivelError extends Error {
+  constructor(detalhe: string) {
+    super(`Directus indisponível: ${detalhe}`);
+    this.name = "DirectusIndisponivelError";
+  }
+}
+
+export const MSG_INDISPONIVEL =
+  "O servidor de dados do SIGMA está indisponível no momento. Sua sessão continua válida: tente de novo em instantes.";
 
 /** Directus travado não pode prender a navegação inteira (o padrão é ~300 s). */
 const TIMEOUT_MS = Number(process.env.DIRECTUS_FETCH_TIMEOUT_MS) || 10_000;
@@ -101,24 +122,43 @@ export const getSessaoValidada = cache(
   async (): Promise<SessaoValidada | null> => {
     const token = (await cookies()).get("directus_token")?.value;
     if (!token) return null;
+    let res: Response;
     try {
-      const res = await fetch(`${BASE_URL}/users/me?fields=id`, {
+      res = await fetch(`${BASE_URL}/users/me?fields=id`, {
         cache: "no-store",
         signal: AbortSignal.timeout(TIMEOUT_MS),
         headers: { Authorization: `Bearer ${token}` },
       });
-      if (!res.ok) return null;
-      const userId = (await res.json())?.data?.id;
-      if (typeof userId !== "string" || !userId) return null;
-      const user = await adminFetch<{ role?: string | { id?: string } | null }>(
+    } catch {
+      throw new DirectusIndisponivelError("sem resposta em /users/me");
+    }
+    // 401/403: o Directus olhou o token da sessão e recusou — esse sim é login.
+    if (res.status === 401 || res.status === 403) return null;
+    if (!res.ok) throw new DirectusIndisponivelError(`/users/me respondeu ${res.status}`);
+
+    let userId: unknown;
+    try {
+      userId = (await res.json())?.data?.id;
+    } catch {
+      throw new DirectusIndisponivelError("resposta ilegível em /users/me");
+    }
+    if (typeof userId !== "string" || !userId) return null;
+
+    let user: { role?: string | { id?: string } | null };
+    try {
+      user = await adminFetch<{ role?: string | { id?: string } | null }>(
         `/users/${encodeURIComponent(userId)}?fields=role`,
       );
-      const role = user?.role;
-      const roleId = typeof role === "string" ? role : (role?.id ?? null);
-      return { userId, roleId };
-    } catch {
-      return null;
+    } catch (e) {
+      // A sessão foi confirmada; quem falhou foi o token da APLICAÇÃO (ex.: o
+      // DIRECTUS_TOKEN trocado no Directus e não no Coolify) ou o servidor.
+      throw new DirectusIndisponivelError(
+        `perfil ilegível com o token da aplicação (${e instanceof Error ? e.message : "erro"})`,
+      );
     }
+    const role = user?.role;
+    const roleId = typeof role === "string" ? role : (role?.id ?? null);
+    return { userId, roleId };
   },
 );
 
@@ -251,6 +291,9 @@ export const getCurrentAccess = cache(
       // admin_access vem das policies do perfil (Directus 11), lidas com o
       // token administrativo — nunca do conteúdo do cookie.
       const roles = await listRoles();
+      // Todo Directus tem ao menos o perfil Administrator: lista vazia é
+      // falha de leitura (listRoles engole o erro), não "perfil inexistente".
+      if (roles.length === 0) return { ...sessaoSemRole, indisponivel: true };
       const role = roles.find((r) => r.id === roleId) || null;
       if (!role) return sessaoSemRole;
       const isAdmin = role.isAdmin;
@@ -262,7 +305,11 @@ export const getCurrentAccess = cache(
         isAdmin,
         allowedKeys: getAllowedMenuKeys(isAdmin, config),
       };
-    } catch {
+    } catch (e) {
+      if (e instanceof DirectusIndisponivelError) {
+        console.error(e.message);
+        return { ...sessaoSemRole, indisponivel: true };
+      }
       return temSessao ? sessaoSemRole : semSessao;
     }
   },
@@ -286,6 +333,10 @@ export async function assertAccess(menuKey: string): Promise<CurrentAccess> {
   }
 
   const access = await getCurrentAccess();
+
+  // Continua fail-closed (nada passa), mas sem mandar ao login quem tem uma
+  // sessão boa: o problema é o servidor.
+  if (access.indisponivel) throw new Error(MSG_INDISPONIVEL);
 
   // Fail-closed: cookie presente mas não conseguimos resolver o role
   // (token expirado/inválido ou Directus indisponível) → nega a operação.
@@ -311,6 +362,7 @@ export async function assertAdmin(): Promise<CurrentAccess> {
   }
 
   const access = await getCurrentAccess();
+  if (access.indisponivel) throw new Error(MSG_INDISPONIVEL);
   if (!access.roleId || !access.isAdmin) {
     throw new Error("Acesso negado: apenas administradores.");
   }
@@ -319,7 +371,14 @@ export async function assertAdmin(): Promise<CurrentAccess> {
 
 /** Exige uma sessão que o Directus confirme (não basta o cookie existir). */
 export async function assertAuthenticated(): Promise<void> {
-  if (!(await getSessaoValidada())) {
+  let sessao: SessaoValidada | null;
+  try {
+    sessao = await getSessaoValidada();
+  } catch (e) {
+    if (e instanceof DirectusIndisponivelError) throw new Error(MSG_INDISPONIVEL);
+    throw e;
+  }
+  if (!sessao) {
     redirect("/login?error=unauthorized");
   }
 }

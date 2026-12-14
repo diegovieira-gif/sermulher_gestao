@@ -88,7 +88,7 @@ export async function proxy(request: NextRequest) {
   if (precisaRenovar) {
     const renovado = await refreshSession(refreshToken);
 
-    if (renovado) {
+    if (renovado && renovado !== "indisponivel") {
       const response = NextResponse.next();
       const secure = isHttpsRequest(request);
       response.cookies.set(
@@ -107,6 +107,13 @@ export async function proxy(request: NextRequest) {
     // Renovação falhou. Se o token atual ainda serve, o usuário não percebe:
     // pode ter sido apenas uma corrida perdida.
     if (sessionToken && isAccessTokenUsable(sessionToken)) {
+      return NextResponse.next();
+    }
+
+    // Directus fora do ar: não apaga cookie nenhum. A página vai mostrar
+    // "servidor indisponível" e, quando ele voltar, a próxima requisição
+    // renova normalmente — ninguém precisa logar de novo por causa da queda.
+    if (renovado === "indisponivel") {
       return NextResponse.next();
     }
 

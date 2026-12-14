@@ -24,6 +24,33 @@ const nextConfig: NextConfig = {
     },
   },
 
+  // Não manda "X-Powered-By: Next.js" (entrega a stack de graça).
+  poweredByHeader: false,
+
+  // Cabeçalhos de segurança (auditoria SEG-07). Escolhidos para NÃO quebrar
+  // nada: a CSP só restringe quem embute o SIGMA, plugins, <base> e destino
+  // de formulários — scripts, estilos e imagens seguem livres. O HSTS é
+  // ignorado pelo navegador em HTTP puro (:3002), então só vale no domínio;
+  // sem includeSubDomains para não afetar outros sistemas da prefeitura.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'",
+          },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
+          { key: "Strict-Transport-Security", value: "max-age=15552000" },
+        ],
+      },
+    ];
+  },
+
   images: {
     remotePatterns: [
       {
