@@ -1,0 +1,85 @@
+{
+  "id": "8.7",
+  "modulo": "8 — Coordenação",
+  "titulo": "Painel de Indicadores e modo telão",
+  "publico": "Coordenação e administradores",
+  "pre_requisitos": ["8.2"],
+  "objetivo": "Ao final, a participante navega pelas quatro abas do Painel de Indicadores, filtra por ano e mês, usa Reproduzir meses e apresenta o painel em tela cheia no modo telão.",
+  "tarefa_final": "Abra o Painel de Indicadores, filtre o mês de maior alcance do ano e apresente a aba Ouvidoria no modo telão.",
+  "duracao_alvo_seg": 150,
+  "elenco": [],
+
+  "cenas": [
+    {
+      "id": "c01",
+      "tipo": "cartao",
+      "cartao": { "titulo": "Painel de Indicadores", "subtitulo": "Módulo oito · Coordenação" },
+      "narracao": "Os números da Secretaria agora cabem numa tela só, com gráficos. Neste vídeo você vai conhecer o Painel de Indicadores e aprender a apresentá-lo num telão."
+    },
+    {
+      "id": "c02",
+      "mascara": false,
+      "narracao": "No menu, em Relatórios, abra Painel de Indicadores. A primeira aba é a Visão Executiva: pessoas alcançadas, mulheres atendidas no CRAM, manifestações na Ouvidoria e participantes em ações e eventos.",
+      "acao": { "tipo": "navegar", "url": "/relatorios/painel" },
+      "foco": { "seletor": "text=Pessoas alcançadas", "zoom": 1.4 }
+    },
+    {
+      "id": "c03",
+      "mascara": false,
+      "narracao": "Logo abaixo ficam os filtros. Escolha o ano, ou Todos para somar os anos, e o mês. Reproduzir meses passa pelo ano mês a mês, sozinho, como uma apresentação.",
+      "acao": { "tipo": "nenhuma" },
+      "foco": { "seletor": "role=button[name=\"▶ Reproduzir meses\"]", "zoom": 1.6 }
+    },
+    {
+      "id": "c04",
+      "mascara": false,
+      "narracao": "O gráfico de evolução mensal também é um filtro: clique numa barra e o painel inteiro passa a mostrar aquele mês. Clique de novo para voltar ao ano todo.",
+      "acao": { "tipo": "rolar", "seletor": "text=Evolução mensal de pessoas alcançadas" },
+      "foco": { "seletor": "text=Evolução mensal de pessoas alcançadas", "zoom": 1.3 }
+    },
+    {
+      "id": "c05",
+      "mascara": false,
+      "narracao": "Na aba Atendimento Especializado estão os atendimentos psicológicos, sociais e jurídicos do CRAM, as buscas ativas e a média de procedimentos por mulher atendida.",
+      "acao": { "tipo": "clicar", "seletor": "role=button[name=\"Atendimento Especializado\"]" },
+      "foco": { "seletor": "text=Atend. psicológicos", "zoom": 1.4 }
+    },
+    {
+      "id": "c06",
+      "mascara": false,
+      "narracao": "A aba Ouvidoria da Mulher mostra as manifestações por tipo, com a série histórica e o mês de pico em destaque.",
+      "acao": { "tipo": "clicar", "seletor": "role=button[name=\"Ouvidoria da Mulher\"]" },
+      "foco": { "seletor": "text=Total de manifestações", "zoom": 1.4 }
+    },
+    {
+      "id": "c07",
+      "mascara": false,
+      "narracao": "E a aba Prevenção e Ações Territoriais reúne escolas, palestras, Tamo Junto, cursos, rodas e os eventos, com o ranking das ações de maior alcance.",
+      "acao": { "tipo": "clicar", "seletor": "role=button[name=\"Prevenção e Ações Territoriais\"]" },
+      "foco": { "seletor": "text=Ações nas escolas", "zoom": 1.4 }
+    },
+    {
+      "id": "c08",
+      "mascara": false,
+      "narracao": "Para uma reunião ou um evento, use o botão Telão. O painel ocupa a tela inteira, sem o menu, ampliado para a televisão ou o projetor.",
+      "acao": { "tipo": "nenhuma" },
+      "foco": { "seletor": "role=button[name=\"Modo telão (tela cheia)\"]", "zoom": 2.0 }
+    },
+    {
+      "id": "c09",
+      "mascara": false,
+      "narracao": "No telão, as abas se alternam sozinhas a cada vinte segundos. Parar giro das abas fixa a aba que está na tela. Para sair, use o botão Sair ou a tecla Esc.",
+      "acao": { "tipo": "clicar", "seletor": "role=button[name=\"Modo telão (tela cheia)\"]" },
+      "foco": null
+    },
+    {
+      "id": "c10",
+      "tipo": "cartao",
+      "cartao": {
+        "titulo": "Sua vez",
+        "linhas": ["Abra o Painel de Indicadores", "Filtre o mês de maior alcance", "Apresente a Ouvidoria no telão"]
+      },
+      "narracao": "Agora é com você. Abra o Painel de Indicadores, filtre o mês de maior alcance do ano e apresente a aba Ouvidoria no modo telão."
+    }
+  ]
+}
