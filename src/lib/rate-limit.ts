@@ -76,6 +76,18 @@ export function registrarFalha(chave: string): void {
   falhasPorChave.set(chave, lista);
 }
 
+/**
+ * Desconta a última tentativa registrada — para quando a falha não foi de quem
+ * digitou (Directus fora do ar). A tentativa conta ANTES do `await` por causa
+ * de requisições simultâneas; isto devolve só aquela uma.
+ */
+export function perdoarUltimaFalha(chave: string): void {
+  const lista = falhasPorChave.get(chave);
+  if (!lista) return;
+  lista.pop();
+  if (lista.length === 0) falhasPorChave.delete(chave);
+}
+
 export function limparFalhas(chave: string): void {
   falhasPorChave.delete(chave);
 }

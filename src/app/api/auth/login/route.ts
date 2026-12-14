@@ -12,11 +12,13 @@ import {
 import {
   ipDaRequisicao,
   limparFalhas,
+  perdoarUltimaFalha,
   registrarFalha,
   segundosParaLiberar,
   MAX_FALHAS_EMAIL,
   MAX_FALHAS_IP,
 } from "@/lib/rate-limit";
+import { motivoDaFalhaDeLogin } from "@/lib/login-erro";
 
 export async function POST(request: Request) {
   // Chaves fora do try: precisam estar visíveis no catch para registrar falha.
@@ -107,9 +109,19 @@ export async function POST(request: Request) {
     }
 
     return NextResponse.json({ success: true });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    // O SDK lança em credencial errada — a falha já foi contada acima. Mas se
+    // o problema foi o servidor, a tentativa não pode contar contra a conta.
+    if (motivoDaFalhaDeLogin(error) === "indisponivel" && chaveEmail) {
+      console.error("[Login API] Directus indisponível:", error);
+      perdoarUltimaFalha(chaveIp);
+      perdoarUltimaFalha(chaveEmail);
+      return NextResponse.json(
+        { error: "O servidor do SIGMA está indisponível no momento. Tente de novo em instantes." },
+        { status: 503 },
+      );
+    }
     console.error("[Login API] Erro:", error);
-    // O SDK lança em credencial errada — a falha já foi contada acima.
-    return NextResponse.json({ error: "Credenciais inválidas ou erro no servidor." }, { status: 401 });
+    return NextResponse.json({ error: "Credenciais inválidas." }, { status: 401 });
   }
 }
