@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Maximize2, Minimize2, Pause, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { PainelDados } from "@/lib/indicadores-painel";
 import {
@@ -38,6 +39,8 @@ const OUVIDORIA: [string, string, string][] = [
 const PREVENCAO = ["ev", "esp", "pal", "tj", "cur", "ri", "esc"];
 /** Valor do filtro de ano para "todos os anos". */
 const TODOS = -1;
+/** No telão, as abas se alternam sozinhas neste intervalo. */
+const GIRO_TELAO_MS = 20_000;
 
 export function PainelClient({ dados, anoAtual }: { dados: PainelDados; anoAtual: number }) {
   const anos = useMemo(() => (dados.anos.length ? dados.anos : [anoAtual]), [dados.anos, anoAtual]);
@@ -45,6 +48,50 @@ export function PainelClient({ dados, anoAtual }: { dados: PainelDados; anoAtual
   const [mes, setMes] = useState(-1); // -1 = todos; 0..11
   const [aba, setAba] = useState<Aba>("exec");
   const [tocando, setTocando] = useState(false);
+  const raiz = useRef<HTMLDivElement>(null);
+  const [telao, setTelao] = useState(false);
+  const [girando, setGirando] = useState(true);
+  const [zoom, setZoom] = useState(1);
+
+  // Telão: tela cheia do navegador, sem o menu do SIGMA, ampliado para a
+  // largura da tela e com as abas se alternando. Esc (ou o botão) sai.
+  const entrarNoTelao = () => {
+    setTelao(true);
+    setGirando(true);
+    raiz.current?.requestFullscreen?.().catch(() => {
+      /* navegador sem tela cheia: segue no modo ampliado dentro da janela */
+    });
+  };
+  const sairDoTelao = () => {
+    setTelao(false);
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  };
+  useEffect(() => {
+    const aoMudar = () => {
+      if (!document.fullscreenElement) setTelao(false);
+    };
+    document.addEventListener("fullscreenchange", aoMudar);
+    return () => document.removeEventListener("fullscreenchange", aoMudar);
+  }, []);
+  useEffect(() => {
+    if (!telao) return;
+    const medir = () => setZoom(Math.min(2.2, Math.max(1, window.innerWidth / 1240)));
+    medir();
+    const sair = (e: KeyboardEvent) => e.key === "Escape" && setTelao(false);
+    window.addEventListener("resize", medir);
+    window.addEventListener("keydown", sair);
+    return () => {
+      window.removeEventListener("resize", medir);
+      window.removeEventListener("keydown", sair);
+    };
+  }, [telao]);
+  useEffect(() => {
+    if (!telao || !girando) return;
+    const t = setInterval(() => {
+      setAba((a) => ABAS[(ABAS.findIndex(([k]) => k === a) + 1) % ABAS.length][0]);
+    }, GIRO_TELAO_MS);
+    return () => clearInterval(t);
+  }, [telao, girando]);
 
   // "Reproduzir meses": avança um mês a cada 1,6 s.
   useEffect(() => {
@@ -322,16 +369,52 @@ export function PainelClient({ dados, anoAtual }: { dados: PainelDados; anoAtual
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-3.5 p-4 md:p-6">
+    <div
+      ref={raiz}
+      className={
+        telao
+          ? "fixed inset-0 z-[100] overflow-auto bg-background"
+          : "mx-auto max-w-6xl p-4 md:p-6"
+      }
+    >
+      <div
+        className={telao ? "mx-auto max-w-6xl space-y-3.5 p-4" : "space-y-3.5"}
+        style={telao ? { zoom } : undefined}
+      >
       <header className="overflow-hidden rounded-2xl bg-gradient-to-r from-[#6B2D5B] to-[#C2185B] p-4 text-white shadow">
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex-1">
             <h1 className="text-lg font-bold">Painel de Indicadores</h1>
             <p className="text-xs opacity-90">Políticas públicas para mulheres · Exibindo: {periodo}</p>
           </div>
-          <Button asChild size="sm" variant="secondary">
-            <Link href="/relatorios/lancamentos">Lançar mês</Link>
-          </Button>
+          {telao ? (
+            <>
+              <Button size="sm" variant="secondary" onClick={() => setGirando((g) => !g)}>
+                {girando ? <Pause className="mr-1 h-4 w-4" /> : <Play className="mr-1 h-4 w-4" />}
+                {girando ? "Parar giro das abas" : "Girar abas"}
+              </Button>
+              <Button size="sm" variant="secondary" onClick={sairDoTelao} title="Sair do telão (Esc)">
+                <Minimize2 className="mr-1 h-4 w-4" />
+                Sair
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button asChild size="sm" variant="secondary">
+                <Link href="/relatorios/lancamentos">Lançar mês</Link>
+              </Button>
+              <Button
+                size="sm"
+                variant="secondary"
+                onClick={entrarNoTelao}
+                title="Exibir em tela cheia, para telão ou TV"
+                aria-label="Modo telão (tela cheia)"
+              >
+                <Maximize2 className="mr-1 h-4 w-4" />
+                Telão
+              </Button>
+            </>
+          )}
         </div>
         <nav className="mt-3 flex gap-1.5 overflow-x-auto" aria-label="Abas do painel">
           {ABAS.map(([k, rotulo]) => (
@@ -417,6 +500,7 @@ export function PainelClient({ dados, anoAtual }: { dados: PainelDados; anoAtual
         Meses sem lançamento são calculados pela Agenda. &ldquo;Pessoas alcançadas&rdquo; soma participações,
         atendimentos e manifestações — não são pessoas únicas.
       </footer>
+      </div>
     </div>
   );
 }

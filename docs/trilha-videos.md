@@ -299,7 +299,7 @@ Público: equipe de comunicação.
 
 ---
 
-## Módulo 8 — Coordenação (5 vídeos, ~9 min)
+## Módulo 8 — Coordenação (7 vídeos, ~14 min)
 
 Público: coordenação e administradores.
 
@@ -332,6 +332,20 @@ Público: coordenação e administradores.
   setores, benefícios, tipos de evento.
 - **Mudar aqui muda todos os formulários**, na hora.
 - *Tarefa:* cadastrar um tipo de evento e vê-lo aparecer no formulário.
+
+### 8.7 — Painel de Indicadores e modo telão · 2,5 min
+- As quatro abas: **Visão Executiva**, **Atendimento Especializado**,
+  **Ouvidoria da Mulher** e **Prevenção e Ações Territoriais**.
+- Filtros de ano e mês, barra clicável e **Reproduzir meses**.
+- **Telão:** tela cheia, sem menu, com as abas girando sozinhas.
+- *Tarefa:* filtrar o mês de maior alcance e apresentar a Ouvidoria no telão.
+
+### 8.8 — Lançamento mensal e o público dos eventos · 2,5 min
+- **De onde vêm os números:** CRAM e Ouvidoria por lançamento mensal;
+  prevenção pela Agenda; o lançamento prevalece.
+- A tela **Lançamento mensal** e a tabela do ano.
+- O campo **Público** no evento da Agenda; em branco, contam as vinculadas.
+- *Tarefa:* lançar o mês passado e preencher o público de um evento.
 
 ---
 

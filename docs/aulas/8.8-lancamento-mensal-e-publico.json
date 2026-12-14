@@ -1,0 +1,80 @@
+{
+  "id": "8.8",
+  "modulo": "8 — Coordenação",
+  "titulo": "Lançamento mensal e o público dos eventos",
+  "publico": "Coordenação, administradores e quem cadastra eventos na Agenda",
+  "pre_requisitos": ["8.7", "3.1"],
+  "objetivo": "Ao final, a participante sabe de onde vem cada número do Painel de Indicadores, lança os totais do mês do CRAM e da Ouvidoria e preenche o público de um evento na Agenda.",
+  "tarefa_final": "Lance os totais do mês passado do CRAM e da Ouvidoria e preencha o público de um evento realizado.",
+  "duracao_alvo_seg": 150,
+  "elenco": [],
+
+  "cenas": [
+    {
+      "id": "c01",
+      "tipo": "cartao",
+      "cartao": {
+        "titulo": "De onde vêm os números do painel",
+        "linhas": ["CRAM e Ouvidoria: lançamento mensal", "Prevenção e ações: a Agenda", "O que foi lançado vale mais"]
+      },
+      "narracao": "O Painel de Indicadores tem duas fontes. Os totais do CRAM e da Ouvidoria são lançados uma vez por mês. As ações de prevenção vêm sozinhas da Agenda. E quando um mês tem lançamento, é ele que vale."
+    },
+    {
+      "id": "c02",
+      "mascara": false,
+      "narracao": "Em Relatórios, abra Lançamento mensal. Escolha o ano e clique no mês que você vai lançar.",
+      "acao": { "tipo": "navegar", "url": "/relatorios/lancamentos" },
+      "foco": { "seletor": "rotulo=Ano", "zoom": 1.6 }
+    },
+    {
+      "id": "c03",
+      "mascara": false,
+      "narracao": "No primeiro quadro vão os totais do CRAM: mulheres atendidas, atendimentos psicológicos, sociais e jurídicos, buscas ativas e as rodas. No segundo, as manifestações da Ouvidoria por tipo.",
+      "acao": { "tipo": "nenhuma" },
+      "foco": { "seletor": "text=Atendimento especializado (CRAM)", "zoom": 1.3 }
+    },
+    {
+      "id": "c04",
+      "mascara": false,
+      "narracao": "O terceiro quadro é opcional. A prevenção já vem da Agenda; preencha aqui só para corrigir um mês. Campo em branco quer dizer sem lançamento. Depois, clique em Salvar.",
+      "acao": { "tipo": "nenhuma" },
+      "foco": { "seletor": "text=Prevenção e ações (opcional)", "zoom": 1.5 }
+    },
+    {
+      "id": "c05",
+      "mascara": false,
+      "narracao": "A tabela Lançado em mostra tudo o que já foi registrado no ano, mês a mês. É o jeito rápido de ver se algum mês ficou faltando.",
+      "acao": { "tipo": "rolar", "seletor": "text=Lançado em" },
+      "foco": { "seletor": "text=Lançado em", "zoom": 1.2 }
+    },
+    {
+      "id": "c06",
+      "mascara": false,
+      "narracao": "Agora a Agenda. Ao criar ou editar um evento, preencha o campo Público com o número de participantes. É esse número que entra no painel, no indicador do tipo do evento: palestra, roda, curso, Tamo Junto ou ação.",
+      "acao": [
+        { "tipo": "navegar", "url": "/eventos" },
+        { "tipo": "clicar", "seletor": "role=button[name=\"Novo Evento\"]" },
+        { "tipo": "rolar", "seletor": "rotulo=Público (nº de participantes)" }
+      ],
+      "foco": { "seletor": "rotulo=Público (nº de participantes)", "zoom": 1.8 }
+    },
+    {
+      "id": "c07",
+      "tipo": "cartao",
+      "cartao": {
+        "titulo": "E se o público ficar em branco?",
+        "linhas": ["Contam as participantes vinculadas", "Evento sem público e sem lista conta zero", "Reunião e visita técnica não entram"]
+      },
+      "narracao": "Se o público ficar em branco, o painel conta as participantes vinculadas ao evento. Sem público e sem lista, o evento conta zero. Reuniões, visitas técnicas e registros não entram no painel."
+    },
+    {
+      "id": "c08",
+      "tipo": "cartao",
+      "cartao": {
+        "titulo": "Sua vez",
+        "linhas": ["Lance o CRAM e a Ouvidoria do mês passado", "Preencha o público de um evento realizado", "Confira no Painel de Indicadores"]
+      },
+      "narracao": "Agora é com você. Lance os totais do mês passado do CRAM e da Ouvidoria, preencha o público de um evento realizado e confira o resultado no Painel de Indicadores."
+    }
+  ]
+}
