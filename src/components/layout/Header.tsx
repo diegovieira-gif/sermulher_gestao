@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { SinoNotificacoes } from "@/components/layout/SinoNotificacoes";
 import { AlternadorDeTema } from "@/components/layout/AlternadorDeTema";
+import { AulasDaTela } from "@/components/layout/AulasDaTela";
 
 interface HeaderProps {
   title: string;
@@ -43,11 +44,12 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center justify-between border-b border-border bg-card/80 px-4 sm:px-6 backdrop-blur supports-[backdrop-filter]:bg-card/60">
-      <div className="flex items-center gap-4">
+      <div className="flex min-w-0 items-center gap-4">
         <SidebarTrigger className="-ml-1" />
         <h2 className="text-xl sm:text-2xl font-semibold text-foreground truncate">
           {title}
         </h2>
+        <AulasDaTela />
       </div>
 
       {/* User Menu */}
