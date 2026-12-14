@@ -19,6 +19,7 @@ const pageTitles: Record<string, string> = {
   "/dashboard": "Dashboard",
   "/beneficiarias": "Beneficiárias",
   "/atendimentos": "Atendimentos",
+  "/tramitacoes": "Gestão de Demandas",
   "/mulheres": "Módulo Mulheres",
   "/cram": "CRAM — Instrumental de Atendimento",
   "/sala-azul": "Sala Azul",
