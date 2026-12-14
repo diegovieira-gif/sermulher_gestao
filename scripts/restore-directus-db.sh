@@ -105,11 +105,18 @@ CONTAINER="$(descobrir_container)"
 DB_FILENAME="$(docker exec "$CONTAINER" printenv DB_FILENAME 2>/dev/null || true)"
 DB_FILENAME="${DB_FILENAME:-/directus/database/data.db}"
 
+# Dono do banco ATUAL (o usuário com que o Directus roda, normalmente 1000).
+# O backup é 600 de root; `docker cp` o copia com esse dono, e o Directus
+# subia sem conseguir abrir o próprio banco. Lido agora, com ele rodando.
+DONO_DB="$(docker exec "$CONTAINER" stat -c '%u:%g' "$DB_FILENAME" 2>/dev/null || true)"
+DONO_DB="${DONO_DB:-1000:1000}"
+
 echo
 echo "  ATENÇÃO: isto vai SUBSTITUIR o banco do Directus em execução."
 echo "    contêiner ....... $CONTAINER"
 echo "    banco de destino  $DB_FILENAME"
 echo "    origem .......... $NOME_ARQ ($BENEF beneficiárias)"
+echo "    dono do arquivo . $DONO_DB (o mesmo do banco atual)"
 echo
 echo "  Todos os dados registrados APÓS a data deste backup serão perdidos."
 echo "  O Directus será parado durante a operação e religado ao final."
@@ -146,14 +153,19 @@ log "substituindo o banco…"
 docker cp "$ARQUIVO" "$CONTAINER:$DB_FILENAME"
 "${DOCKER_SQLITE[@]}" --volumes-from "$CONTAINER" "$SQLITE_IMAGE" \
   sh -c "rm -f ${DB_FILENAME}-wal ${DB_FILENAME}-shm" 2>/dev/null || true
+# Devolve o dono e a permissão que o Directus espera. Sem isto não há erro
+# aqui — o erro só aparece no Directus, que não sobe.
+"${DOCKER_SQLITE[@]}" --volumes-from "$CONTAINER" "$SQLITE_IMAGE" \
+  sh -c "chown $DONO_DB '$DB_FILENAME' && chmod 644 '$DB_FILENAME'" \
+  || erro "não consegui ajustar o dono do banco — o Directus pode não subir (conferido abaixo)."
 
 if [[ -n "${UPLOADS:-}" ]]; then
   if [[ -f "$UPLOADS" ]]; then
     log "restaurando os arquivos enviados…"
     "${DOCKER_SQLITE[@]}" --volumes-from "$CONTAINER" \
       -v "$(cd "$(dirname "$UPLOADS")" && pwd):/bk" \
-      "$SQLITE_IMAGE" sh -c "tar xzf /bk/$(basename "$UPLOADS") -C /directus" \
-      || erro "falha ao restaurar uploads — o banco foi restaurado mesmo assim."
+      "$SQLITE_IMAGE" sh -c "tar xzf /bk/$(basename "$UPLOADS") -C /directus && chown -R $DONO_DB /directus/uploads" \
+      || { erro "falha ao restaurar uploads — o banco foi restaurado mesmo assim."; PENDENCIA=1; }
   else
     erro "arquivo de uploads não encontrado: $UPLOADS (banco restaurado sem anexos)"
   fi
@@ -166,14 +178,30 @@ log "religando o Directus…"
 docker start "$CONTAINER" >/dev/null
 
 # --- Conferência pós-restauração ------------------------------------------------
+# Antes, se o Directus nunca respondesse, o script dizia "concluído" igual.
 log "aguardando o Directus responder…"
-for _ in $(seq 1 30); do
-  if docker exec "$CONTAINER" sh -c 'command -v wget >/dev/null && wget -qO- http://localhost:8055/server/health' >/dev/null 2>&1; then
+RESPONDEU=0
+for _ in $(seq 1 60); do
+  if docker exec "$CONTAINER" sh -c 'command -v wget >/dev/null && wget -qO- http://localhost:8055/server/ping' >/dev/null 2>&1; then
+    RESPONDEU=1
     break
   fi
   sleep 2
 done
 
-log "concluído."
+if [[ "$RESPONDEU" -ne 1 ]]; then
+  erro "o Directus NÃO respondeu em 2 minutos após a restauração."
+  erro "Veja: docker logs --tail 50 $CONTAINER"
+  erro "Para voltar ao estado anterior: $0 $SALVAGUARDA --sobrescrever"
+  exit 1
+fi
+
+BENEF_DEPOIS="$(docker exec "$CONTAINER" sh -c "command -v sqlite3 >/dev/null && sqlite3 '$DB_FILENAME' 'SELECT count(*) FROM beneficiarias;'" 2>/dev/null || echo 'n/d')"
+log "Directus respondendo — beneficiárias no banco agora: $BENEF_DEPOIS (esperado: $BENEF)"
 log "Salvaguarda do estado anterior: $SALVAGUARDA"
 log "Confira o sistema pela interface antes de considerar a restauração boa."
+if [[ "${PENDENCIA:-0}" -ne 0 ]]; then
+  erro "restauração concluída COM PENDÊNCIA: os anexos não foram restaurados."
+  exit 2
+fi
+log "concluído."

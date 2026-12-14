@@ -130,6 +130,8 @@ interface ConnectionConfig {
   evolution_api_token: string;
   evolution_api_instance: string;
   n8n_webhook_url: string;
+  /** A senha guardada nunca chega aqui; só se sabe que existe. */
+  token_configurado?: boolean;
 }
 
 export function WhatsappClient() {
@@ -214,7 +216,8 @@ export function WhatsappClient() {
         setConfig({
           id: configRes.data.id,
           evolution_api_url: configRes.data.evolution_api_url || "",
-          evolution_api_token: configRes.data.evolution_api_token || "",
+          evolution_api_token: "",
+          token_configurado: !!configRes.data.token_configurado,
           evolution_api_instance: configRes.data.evolution_api_instance || "",
           n8n_webhook_url: configRes.data.n8n_webhook_url || "",
         });
@@ -249,7 +252,9 @@ export function WhatsappClient() {
   const handleSaveConfig = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      const res = await saveWhatsappConfig(config);
+      const { token_configurado: _guardada, ...paraGravar } = config;
+      void _guardada;
+      const res = await saveWhatsappConfig(paraGravar);
       if (res.success) {
         toast.success("Configurações salvas com sucesso!");
         refreshData();
@@ -925,7 +930,12 @@ export function WhatsappClient() {
                       <label className="text-sm font-medium text-foreground">Basic Auth (usuário:senha)</label>
                       <Input
                         type="password"
-                        placeholder="usuario:senha"
+                        placeholder={
+                          config.token_configurado
+                            ? "•••••• já configurada — deixe em branco para manter"
+                            : "usuario:senha"
+                        }
+                        autoComplete="new-password"
                         value={config.evolution_api_token}
                         onChange={(e) => setConfig({ ...config, evolution_api_token: e.target.value })}
                       />

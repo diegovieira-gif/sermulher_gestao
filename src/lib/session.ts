@@ -132,17 +132,34 @@ export type RefreshResult = {
  * O Directus **rotaciona** o refresh token: o antigo é invalidado no momento em
  * que este endpoint responde. Ver o tratamento de corrida em `proxy.ts`.
  */
+/**
+ * Renova o par de tokens.
+ *
+ * - `RefreshResult`: renovado;
+ * - `null`: o Directus RECUSOU o refresh token (expirado, revogado, corrida
+ *   perdida) — sessão acabou de fato;
+ * - `"indisponivel"`: o Directus não respondeu ou deu 5xx. A sessão pode
+ *   estar ótima; derrubá-la deslogaria todo mundo a cada queda (INF-03).
+ */
 export async function refreshSession(
   refreshToken: string,
-): Promise<RefreshResult | null> {
+): Promise<RefreshResult | null | "indisponivel"> {
   try {
-    const res = await fetch(`${BASE_URL}/auth/refresh`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ refresh_token: refreshToken, mode: "json" }),
-      cache: "no-store",
-    });
+    let res: Response;
+    try {
+      res = await fetch(`${BASE_URL}/auth/refresh`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: refreshToken, mode: "json" }),
+        cache: "no-store",
+        // Sem limite, um Directus travado prendia TODA navegação no proxy.
+        signal: AbortSignal.timeout(10_000),
+      });
+    } catch {
+      return "indisponivel";
+    }
 
+    if (res.status >= 500) return "indisponivel";
     if (!res.ok) return null;
 
     const json = (await res.json()) as {

@@ -126,7 +126,6 @@ export async function getAuxItems(type: string) {
   try {
     const collectionName = getCollectionName(type);
     const adminDirectus = getDirectusAdmin();
-    // @ts-ignore
     const items = await adminDirectus.request(
       readItems(collectionName, { limit: -1, sort: ["nome"] }),
     );

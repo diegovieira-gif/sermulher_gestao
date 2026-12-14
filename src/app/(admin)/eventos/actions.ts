@@ -64,7 +64,7 @@ export async function getTiposOptions(): Promise<{
         sort: ["nome"],
       }),
     );
-    // @ts-ignore
+    // @ts-expect-error
     return { success: true, data: tipos };
   } catch (error) {
     console.error("Erro ao buscar tipos de evento:", error);
@@ -211,7 +211,6 @@ export async function getEventosParaExportar(query: EventosListaQuery = {}) {
           "tipo",
           "recorrencia",
           "descricao",
-          // @ts-ignore - relação m2o
           "tipo_id.nome",
         ],
         filter: filtros.length > 0 ? { _and: filtros } : {},
@@ -335,7 +334,6 @@ export async function getGlobalEvents(): Promise<{
     const [manuaisResult, turmasResult, sessoesResult] =
       await Promise.allSettled([
         // 1. Eventos Manuais (eventos_campanhas)
-        // @ts-ignore
         directus.request(
           readItems("eventos_campanhas", {
             fields: [
@@ -355,7 +353,6 @@ export async function getGlobalEvents(): Promise<{
         ),
 
         // 2. Turmas (escola_turmas)
-        // @ts-ignore
         directus.request(
           readItems("escola_turmas", {
             fields: [
@@ -374,7 +371,6 @@ export async function getGlobalEvents(): Promise<{
         ),
 
         // 3. Sessões (ciclo_sessoes)
-        // @ts-ignore
         directus.request(
           readItems("ciclo_sessoes", {
             fields: ["id", "data", "tema", "sala_id.nome_ciclo"],

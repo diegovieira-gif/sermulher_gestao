@@ -166,7 +166,6 @@ export async function getInfratores() {
   try {
     const items = await directus.request(readItems('infratores', {
       sort: ['nome_completo'],
-      // @ts-ignore
       fields: INFRATOR_FIELDS, 
       // Sem limite explícito o Directus corta em 100 infratores.
       limit: -1,

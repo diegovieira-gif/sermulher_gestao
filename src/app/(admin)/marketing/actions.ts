@@ -47,7 +47,6 @@ export async function getMarketingItems() {
     const items = await directus.request(
       readItems(COLLECTION, {
         // Traz a campanha populada
-        // @ts-ignore fields are dynamic
         fields: ["*", "campanha_id.*"],
         sort: ["-data_publicacao"],
         limit: 50, // Limite para garantir performance
@@ -83,8 +82,6 @@ export async function saveMarketingItem(data: any) {
     }
 
     const payload = validationResult.data;
-
-    console.log("📦 Payload Marketing Validado:", payload);
 
     if (id) {
       await directus.request(updateItem(COLLECTION, id, payload));
@@ -208,14 +205,12 @@ export async function getMarketingStats() {
 
     // Formatando dados para Recharts
     const postsPorCanal =
-      // @ts-ignore
       porCanal?.map((item: any) => ({
         name: item.canal || "Outros",
         value: Number(item.count),
       })) || [];
 
     // Contar campanhas únicas (IDs distintos com campanha_id não nulo)
-    // @ts-ignore group items structure from Directus
     const campanhasAtivas = Array.isArray(porCampanha)
       ? new Set(
         porCampanha.filter((c) => c.campanha_id).map((c) => c.campanha_id),

@@ -40,7 +40,6 @@ export async function getSalas() {
   try {
     const salas = await directus.request(
       readItems("salas_azul", {
-        // @ts-ignore
         fields: SALA_FIELDS,
         sort: ["-data_inicio"],
         // Sem limite explícito o Directus corta em 100 ciclos.

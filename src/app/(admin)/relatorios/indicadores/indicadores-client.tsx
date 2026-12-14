@@ -254,7 +254,6 @@ export function IndicadoresClient({ dados, mesInicial, anoInicial }: Indicadores
                                     <BarChart data={dados.identificacao.porOrigem} layout="vertical" margin={{ left: 20 }}>
                                         <CartesianGrid strokeDasharray="3 3" horizontal={false} />
                                         <XAxis type="number" hide />
-                                        {/* @ts-ignore */}
                                         <YAxis dataKey="name" type="category" width={100} tick={{ fontSize: 10 }} />
                                         <Tooltip />
                                         <Bar dataKey="value" fill="#db2777" radius={[0, 4, 4, 0]} label={{ position: 'right', fill: '#000', fontSize: 10 }} />
@@ -295,7 +294,6 @@ export function IndicadoresClient({ dados, mesInicial, anoInicial }: Indicadores
                                     <BarChart data={dados.acoes.porSetor} layout="vertical" margin={{ left: 20 }}>
                                         <CartesianGrid strokeDasharray="3 3" horizontal={false} />
                                         <XAxis type="number" hide />
-                                        {/* @ts-ignore */}
                                         <YAxis dataKey="name" type="category" width={90} tick={{ fontSize: 10 }} />
                                         <Tooltip />
                                         <Bar dataKey="value" fill="#0ea5e9" radius={[0, 4, 4, 0]} label={{ position: 'right', fill: '#000', fontSize: 10 }} />
@@ -368,7 +366,6 @@ export function IndicadoresClient({ dados, mesInicial, anoInicial }: Indicadores
                                 <BarChart data={dados.perfil.escolaridade} layout="vertical" margin={{ left: 30 }}>
                                     <CartesianGrid strokeDasharray="3 3" horizontal={false} />
                                     <XAxis type="number" hide />
-                                    {/* @ts-ignore */}
                                     <YAxis dataKey="name" type="category" width={80} tick={{ fontSize: 9 }} />
                                     <Tooltip />
                                     <Bar dataKey="value" fill="#8b5cf6" radius={[0, 4, 4, 0]} label={{ position: 'right', fontSize: 10, fill: '#000' }} />

@@ -215,7 +215,6 @@ export async function getBeneficiarias(
 
       const todos = await client.request(
         readItems("beneficiarias", {
-          // @ts-ignore
           fields: BENEFICIARIA_FIELDS,
           sort: [sortExpr],
           limit: -1,
@@ -240,7 +239,6 @@ export async function getBeneficiarias(
     // Caminho padrão: paginação e contagem 100% server-side.
     const items = await client.request(
       readItems("beneficiarias", {
-        // @ts-ignore
         fields: BENEFICIARIA_FIELDS,
         sort: [sortExpr],
         limit,
@@ -256,7 +254,6 @@ export async function getBeneficiarias(
       }),
     );
 
-    // @ts-ignore
     const total = Number(countResult[0]?.count) || 0;
 
     return {
@@ -402,7 +399,6 @@ export async function getBeneficiariasExport(
   async function buscar(fields: string[]) {
     return client.request(
       readItems("beneficiarias", {
-        // @ts-ignore
         fields,
         sort: ["nome_completo"],
         limit: -1,
@@ -453,7 +449,6 @@ export async function getHistoricoBeneficios(beneficiariaId: string) {
         limit: -1,
         fields: [
           "*",
-          // @ts-ignore
           "beneficio.id",
           "beneficio.nome",
           "user_created.first_name",
@@ -708,7 +703,6 @@ export async function getParticipacoesEvento(beneficiariaId: string) {
         limit: -1,
         fields: [
           "*",
-          // @ts-ignore
           "evento.id",
           "evento.nome",
           "user_created.first_name",
@@ -827,7 +821,6 @@ export async function getLinhaDoTempo(beneficiariaId: string) {
           "id",
           "data_abertura",
           "status",
-          // @ts-ignore
           "prioridade_id.nome",
           "origem_id.nome",
         ],
@@ -849,7 +842,6 @@ export async function getLinhaDoTempo(beneficiariaId: string) {
     client.request(
       readItems("entregas_beneficios", {
         filter: { beneficiaria: { _eq: beneficiariaId } },
-        // @ts-ignore
         fields: ["id", "data_entrega", "beneficio.nome"],
         sort: ["-data_entrega"],
         limit: -1,
@@ -858,7 +850,6 @@ export async function getLinhaDoTempo(beneficiariaId: string) {
     client.request(
       readItems("participacoes_evento", {
         filter: { beneficiaria: { _eq: beneficiariaId } },
-        // @ts-ignore
         fields: ["id", "data_participacao", "evento.nome", "observacao"],
         sort: ["-data_participacao"],
         limit: -1,
@@ -867,7 +858,6 @@ export async function getLinhaDoTempo(beneficiariaId: string) {
     client.request(
       readItems("inscricoes_curso", {
         filter: { beneficiaria: { _eq: beneficiariaId } },
-        // @ts-ignore
         fields: ["id", "data_inscricao", "curso.nome", "curso.titulo", "status"],
         sort: ["-data_inscricao"],
         limit: -1,
@@ -876,7 +866,6 @@ export async function getLinhaDoTempo(beneficiariaId: string) {
     client.request(
       readItems("escola_matriculas", {
         filter: { beneficiaria: { _eq: beneficiariaId } },
-        // @ts-ignore
         fields: ["id", "data_matricula", "status", "turma.nome", "turma.curso.nome"],
         sort: ["-data_matricula"],
         limit: -1,
@@ -955,7 +944,6 @@ export async function getInscricoesCurso(beneficiariaId: string) {
         limit: -1,
         fields: [
           "*",
-          // @ts-ignore
           "curso.id",
           "curso.nome",
           "curso.titulo",
