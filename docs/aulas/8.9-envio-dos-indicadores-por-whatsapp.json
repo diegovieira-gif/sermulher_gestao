@@ -1,0 +1,93 @@
+{
+  "id": "8.9",
+  "modulo": "8 — Coordenação",
+  "titulo": "Envio automático dos indicadores por WhatsApp",
+  "publico": "Administradores",
+  "pre_requisitos": ["8.7", "8.8"],
+  "objetivo": "Ao final, a administradora liga o envio automático do resumo mensal dos indicadores, escolhe a frequência e o horário, confere quem recebe e manda um teste para o próprio WhatsApp.",
+  "tarefa_final": "Cadastre seu WhatsApp em Meu Perfil, mande um teste para você e ligue o envio automático.",
+  "duracao_alvo_seg": 140,
+  "elenco": [],
+
+  "cenas": [
+    {
+      "id": "c01",
+      "tipo": "cartao",
+      "cartao": {
+        "titulo": "Os indicadores no seu WhatsApp",
+        "linhas": ["Resumo do último mês fechado", "Imagem do painel e texto", "Sai sozinho, na frequência escolhida"]
+      },
+      "narracao": "O SIGMA pode mandar o resumo dos indicadores para o WhatsApp dos administradores, sem ninguém precisar lembrar. Vai uma imagem do painel com os números do último mês fechado e um texto com a comparação com o mês anterior."
+    },
+    {
+      "id": "c02",
+      "mascara": false,
+      "borrar": ["ul.divide-y li span.flex"],
+      "narracao": "Em Relatórios, abra Envio por WhatsApp. Esta tela é só da administração. A chave Envio automático liga e desliga tudo: desligada, nada sai sozinho.",
+      "acao": { "tipo": "navegar", "url": "/relatorios/envio" },
+      "foco": { "seletor": "role=switch[name=\"Ligar o envio automático\"]", "zoom": 1.6 }
+    },
+    {
+      "id": "c03",
+      "mascara": false,
+      "borrar": ["ul.divide-y li span.flex"],
+      "narracao": "Escolha a frequência, que vale para todos: diária, semanal, quinzenal ou mensal. Na semanal, você escolhe o dia da semana; na mensal, o dia do mês. Depois o horário, e clique em Salvar.",
+      "acao": { "tipo": "nenhuma" },
+      "foco": { "seletor": "rotulo=Frequência", "zoom": 1.4 }
+    },
+    {
+      "id": "c04",
+      "tipo": "cartao",
+      "cartao": {
+        "titulo": "Qual dia escolher no envio mensal?",
+        "linhas": ["O resumo é sempre do mês fechado", "Dê tempo de lançar o CRAM e a Ouvidoria", "Um dia perto do dia dez funciona bem"]
+      },
+      "narracao": "O conteúdo é sempre o mês que já terminou. Por isso, no envio mensal, escolha um dia que dê tempo de lançar os totais do CRAM e da Ouvidoria. Um dia perto do dia dez funciona bem."
+    },
+    {
+      "id": "c05",
+      "mascara": false,
+      "borrar": ["ul.divide-y li span.flex"],
+      "narracao": "Em Quem recebe aparecem os administradores. O sinal verde mostra quem vai receber; o amarelo explica o que falta, como cadastrar o WhatsApp em Meu Perfil.",
+      "acao": { "tipo": "rolar", "seletor": "text=Quem recebe" },
+      "foco": { "seletor": "text=Quem recebe", "zoom": 1.3 }
+    },
+    {
+      "id": "c06",
+      "mascara": false,
+      "borrar": ["ul.divide-y li span.flex"],
+      "narracao": "Ao lado, a prévia da imagem que vai no WhatsApp, e o botão Enviar teste para o meu WhatsApp. Ele manda só para você, na hora, e não muda a agenda.",
+      "acao": { "tipo": "rolar", "seletor": "role=button[name=\"Enviar teste para o meu WhatsApp\"]" },
+      "foco": { "seletor": "img[alt=\"Prévia da imagem enviada no WhatsApp\"]", "zoom": 1.1 }
+    },
+    {
+      "id": "c07",
+      "mascara": false,
+      "borrar": ["ul.divide-y li span.flex"],
+      "narracao": "E aqui o texto que acompanha a imagem: as pessoas alcançadas, o atendimento do CRAM, a Ouvidoria, a prevenção e as maiores ações do mês, com o link para o painel completo.",
+      "acao": { "tipo": "rolar", "seletor": "text=Texto da mensagem" },
+      "foco": { "seletor": "text=Texto da mensagem", "zoom": 1.2 }
+    },
+    {
+      "id": "c08",
+      "mascara": false,
+      "borrar": ["#telefone-notificacao"],
+      "narracao": "Para receber, cada administradora cadastra o celular em Meu Perfil e autoriza os avisos por WhatsApp. Sem isso, ela fica de fora da lista.",
+      "acao": [
+        { "tipo": "navegar", "url": "/perfil" },
+        { "tipo": "clicar", "seletor": "role=tab[name=/Notifica/]" },
+        { "tipo": "rolar", "seletor": "rotulo=Celular com DDD" }
+      ],
+      "foco": { "seletor": "rotulo=Celular com DDD", "zoom": 1.5 }
+    },
+    {
+      "id": "c09",
+      "tipo": "cartao",
+      "cartao": {
+        "titulo": "Sua vez",
+        "linhas": ["Cadastre seu WhatsApp em Meu Perfil", "Mande um teste para você", "Ligue o envio automático e salve"]
+      },
+      "narracao": "Agora é com você. Cadastre seu WhatsApp em Meu Perfil, mande um teste para conferir a mensagem e, se estiver tudo certo, ligue o envio automático e salve."
+    }
+  ]
+}

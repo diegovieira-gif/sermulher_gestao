@@ -20,7 +20,8 @@ test("cada aula ligada a uma tela existe nos roteiros, com o mesmo título", () 
 test("vale o prefixo mais longo do endereço", () => {
   expect(aulasDaTela("/escola/matriculas").map((a) => a.codigo)).toEqual(["5.2"]);
   expect(aulasDaTela("/escola/turmas/12").map((a) => a.codigo)).toEqual(["5.1", "5.2", "5.3", "5.4"]);
-  expect(aulasDaTela("/relatorios/painel").map((a) => a.codigo)).toEqual(["8.7", "8.8"]);
+  expect(aulasDaTela("/relatorios/painel").map((a) => a.codigo)).toEqual(["8.7", "8.8", "8.9"]);
+  expect(aulasDaTela("/relatorios/envio").map((a) => a.codigo)).toEqual(["8.9"]);
   expect(aulasDaTela("/eventosx")).toEqual([]);
   expect(aulasDaTela("/curso-sigma")).toEqual([]);
 });
