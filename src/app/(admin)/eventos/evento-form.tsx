@@ -93,6 +93,7 @@ export function EventoForm({
       tipo: undefined,
       recorrencia: "nao_recorrente",
       local: "",
+      publico: null,
     },
   });
 
@@ -113,6 +114,7 @@ export function EventoForm({
           tipo: evento.tipo || undefined,
           recorrencia: evento.recorrencia || "nao_recorrente",
           local: evento.local || "",
+          publico: (evento as { publico?: number | null }).publico ?? null,
         });
       } else {
         form.reset({
@@ -124,6 +126,7 @@ export function EventoForm({
           tipo: undefined,
           recorrencia: "nao_recorrente",
           local: "",
+          publico: null,
         });
       }
     }
@@ -141,6 +144,10 @@ export function EventoForm({
         data_inicio: data.data_inicio.slice(0, 16),
         data_fim: data.data_fim.slice(0, 16),
         id: evento?.id, // Passa ID se for edição
+        publico:
+          data.publico === null || data.publico === undefined || data.publico === ""
+            ? null
+            : Number(data.publico),
       };
 
       const result = await saveEvento(payload);
@@ -316,6 +323,34 @@ export function EventoForm({
                   <FormControl>
                     <Input placeholder="Ex: Auditório A" {...field} />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Público — alimenta o Painel de Indicadores */}
+            <FormField
+              control={form.control}
+              name="publico"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Público (nº de participantes)</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      min={0}
+                      inputMode="numeric"
+                      placeholder="Ex: 120"
+                      name={field.name}
+                      ref={field.ref}
+                      onBlur={field.onBlur}
+                      value={(field.value as number | string | null | undefined) ?? ""}
+                      onChange={(e) => field.onChange(e.target.value === "" ? null : e.target.value)}
+                    />
+                  </FormControl>
+                  <p className="text-xs text-muted-foreground">
+                    Conta no Painel de Indicadores. Em branco, contam as participantes vinculadas ao evento.
+                  </p>
                   <FormMessage />
                 </FormItem>
               )}

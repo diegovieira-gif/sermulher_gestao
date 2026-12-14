@@ -134,6 +134,8 @@ const MENU_ITEMS: MenuItemConfig[] = [
     href: "/relatorios",
     icon: FileText,
     items: [
+      { label: "Painel de Indicadores", href: "/relatorios/painel" },
+      { label: "Lançamento mensal", href: "/relatorios/lancamentos" },
       { label: "Indicadores Gerais", href: "/relatorios/indicadores" },
       { label: "RMA (SUAS)", href: "/relatorios/rma" },
     ],

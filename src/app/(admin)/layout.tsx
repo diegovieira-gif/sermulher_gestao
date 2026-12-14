@@ -28,6 +28,8 @@ const pageTitles: Record<string, string> = {
   "/auditoria": "Auditoria",
   "/perfil": "Meu Perfil",
   "/curso-sigma": "Curso Sigma",
+  "/relatorios/painel": "Painel de Indicadores",
+  "/relatorios/lancamentos": "Lançamento mensal de indicadores",
 };
 
 export default async function AdminLayout({

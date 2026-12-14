@@ -304,3 +304,19 @@
     color-adjust: exact !important;
   }
 }
+
+/* Painel de Indicadores — animações dos gráficos (relatorios/painel). */
+@keyframes cresce {
+  from { transform: scaleY(0); }
+}
+@keyframes estica {
+  from { transform: scaleX(0); }
+}
+@keyframes traca {
+  to { stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-\[cresce_\.7s_both\],
+  .animate-\[estica_\.9s_both\] { animation: none !important; }
+  .animate-\[traca_1\.3s_forwards\] { animation: none !important; stroke-dashoffset: 0 !important; }
+}

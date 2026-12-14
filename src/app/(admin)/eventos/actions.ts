@@ -347,6 +347,7 @@ export async function getGlobalEvents(): Promise<{
               "tipo",
               "recorrencia",
               "local",
+              "publico",
             ],
             limit: -1,
           }),
